@@ -80,8 +80,15 @@ h6 {
 }
 
 .breadcrumbs h2,
+.breadcrumbs .breadcrumb-title,
 .breadcrumbs ol li {
   color: var(--gm-ink);
+}
+
+.breadcrumbs .breadcrumb-title {
+  font-size: 28px;
+  font-weight: 500;
+  margin: 0;
 }
 
 .breadcrumbs ol a {
@@ -1373,4 +1380,9 @@ h6 {
   display: block !important;
   line-height: 1.2 !important;
   white-space: nowrap !important;
+}
+
+/* Preserve natural aspect ratio for responsive images with explicit width/height attributes */
+:where(img[width][height]) {
+  height: auto;
 }

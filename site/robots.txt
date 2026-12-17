@@ -1,4 +1,10 @@
 User-agent: *
 Allow: /
 
+Disallow: /api/
+Disallow: /_external/
+Disallow: /search/
+Disallow: /index-2/
+Disallow: /data/
+
 Sitemap: https://globalmarco.com/sitemap.xml

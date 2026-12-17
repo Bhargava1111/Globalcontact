@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
-    "generate:sitemap": "node scripts/generate-sitemap.mjs"
+    "generate:sitemap": "node scripts/generate-sitemap.mjs",
+    "seo:optimize": "node scripts/optimize-seo.mjs",
+    "seo:validate": "node scripts/test-seo-validation.mjs"
   },
   "dependencies": {
     "dotenv": "^16.6.1",

@@ -3,6 +3,7 @@ import express from "express";
 import nodemailer from "nodemailer";
 import fs from "node:fs/promises";
 import path from "node:path";
+import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -27,6 +28,128 @@ const transporter = nodemailer.createTransport({
     user: senderEmail,
     pass: process.env.SMTP_PASS || "",
   },
+});
+
+app.disable("x-powered-by");
+
+// Lightweight gzip/brotli response compression using Node's built-in zlib
+const COMPRESSIBLE_RE = /^(text\/|application\/(javascript|json|xml|xhtml\+xml)|image\/svg\+xml)/i;
+app.use((req, res, next) => {
+  const acceptEncoding = String(req.headers["accept-encoding"] || "");
+  if (!/\b(br|gzip)\b/i.test(acceptEncoding)) {
+    next();
+    return;
+  }
+
+  const origWrite = res.write.bind(res);
+  const origEnd = res.end.bind(res);
+  const chunks = [];
+  let bypassed = false;
+
+  function shouldCompress() {
+    if (res.headersSent) return false;
+    if (res.getHeader("Content-Encoding")) return false;
+    const ct = String(res.getHeader("Content-Type") || "");
+    return COMPRESSIBLE_RE.test(ct);
+  }
+
+  res.write = (chunk, encoding, cb) => {
+    if (bypassed) return origWrite(chunk, encoding, cb);
+    if (chunk) {
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk, encoding || "utf8"));
+    }
+    if (typeof encoding === "function") encoding();
+    else if (typeof cb === "function") cb();
+    return true;
+  };
+
+  res.end = (chunk, encoding, cb) => {
+    if (bypassed) return origEnd(chunk, encoding, cb);
+    if (chunk) {
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk, encoding || "utf8"));
+    }
+    const body = Buffer.concat(chunks);
+    if (body.length < 1024 || !shouldCompress()) {
+      bypassed = true;
+      if (body.length > 0 && !res.headersSent) {
+        res.setHeader("Content-Length", body.length);
+      }
+      return origEnd(body, typeof encoding === "function" ? encoding : cb);
+    }
+
+    const useBr = /\bbr\b/i.test(acceptEncoding);
+    const compressed = useBr ? zlib.brotliCompressSync(body) : zlib.gzipSync(body);
+    res.setHeader("Content-Encoding", useBr ? "br" : "gzip");
+    res.setHeader("Vary", "Accept-Encoding");
+    res.setHeader("Content-Length", compressed.length);
+    bypassed = true;
+    return origEnd(compressed, typeof encoding === "function" ? encoding : cb);
+  };
+
+  next();
+});
+
+// Security, caching, and indexing-control headers
+app.use((req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+
+  if (req.path.startsWith("/api/") || req.path.startsWith("/_external/")) {
+    res.setHeader("X-Robots-Tag", "noindex, nofollow");
+  } else if (req.path.startsWith("/search") || req.path.startsWith("/index-2")) {
+    res.setHeader("X-Robots-Tag", "noindex, follow");
+  }
+
+  if (req.path.startsWith("/assets/") || req.path.startsWith("/_external/")) {
+    res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+  } else if (req.path.startsWith("/api/")) {
+    res.setHeader("Cache-Control", "no-store");
+  } else if (req.path === "/sitemap.xml" || req.path === "/robots.txt") {
+    res.setHeader("Cache-Control", "public, max-age=3600, must-revalidate");
+  } else {
+    res.setHeader("Cache-Control", "public, max-age=300, must-revalidate");
+  }
+
+  next();
+});
+
+// 301 Redirects for legacy / duplicate routes to canonical URLs
+const LEGACY_PREFIX_REDIRECTS = [
+  ["/services/ai-development-automation/rpa-business-process-automation", "/services/rpa-business-process-automation"],
+  ["/ai-development-automation/rpa-business-process-automation", "/services/rpa-business-process-automation"],
+  ["/ai-development-automation", "/services/ai-development-automation"],
+  ["/custom-software-development", "/services/custom-software-development"],
+  ["/erp-crm-development-services", "/services/erp-crm-development-services"],
+  ["/mobile-app-development", "/services/mobile-app-development"],
+  ["/web-development", "/services/web-development"],
+];
+
+app.use((req, res, next) => {
+  if (req.method !== "GET" && req.method !== "HEAD") {
+    next();
+    return;
+  }
+
+  const reqPath = req.path;
+  const query = req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
+
+  if (reqPath === "/index-2" || reqPath.startsWith("/index-2/")) {
+    res.redirect(301, `/${query}`);
+    return;
+  }
+
+  for (const [prefix, target] of LEGACY_PREFIX_REDIRECTS) {
+    if (reqPath === prefix || reqPath.startsWith(`${prefix}/`)) {
+      const rest = reqPath.slice(prefix.length).replace(/index\.html$/i, "");
+      const destination = `${target}${rest || "/"}`.replace(/\/{2,}/g, "/");
+      res.redirect(301, `${destination}${query}`);
+      return;
+    }
+  }
+
+  next();
 });
 
 app.use(express.json({ limit: "1mb" }));
@@ -166,7 +289,7 @@ app.post("/api/contact", async (req, res) => {
   }
 });
 
-app.use(express.static(siteRoot));
+app.use(express.static(siteRoot, { maxAge: 0 }));
 
 app.use(async (req, res, next) => {
   if (req.path.startsWith("/api/")) {
@@ -195,8 +318,14 @@ app.use(async (req, res, next) => {
   next();
 });
 
-app.use((req, res) => {
-  res.status(404).send("Not found");
+app.use(async (req, res) => {
+  const notFoundPage = path.join(siteRoot, "404.html");
+  try {
+    await fs.access(notFoundPage);
+    res.status(404).sendFile(notFoundPage);
+  } catch {
+    res.status(404).send("Not found");
+  }
 });
 
 app.listen(port, () => {
