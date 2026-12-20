@@ -9,19 +9,19 @@ const siteRoot = path.join(__dirname, "..", "site");
 const baseUrl = "https://globalmarco.com";
 
 const HIGH_PRIORITY_PATHS = new Set([
-  "/About-Us/",
-  "/Contact-us/",
+  "/about-us/",
+  "/contact-us/",
   "/browse-data-cards/",
   "/services/",
   "/blog/",
 ]);
 
 const LOW_PRIORITY_PATHS = new Set([
-  "/Pay-Now/",
+  "/pay-now/",
   "/privacy-policy/",
   "/terms-and-conditions/",
   "/blog2/",
-  "/fortune-contacts-reviews/",
+  "/reviews/",
 ]);
 
 function isExcluded(relHtml) {
@@ -57,7 +57,7 @@ async function collectPages(dir, relativeDir = "") {
       if (/<meta[^>]+name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html)) {
         continue;
       }
-      const urlPath = relativeDir ? `/${relativeDir}/` : "/";
+      const urlPath = relativeDir ? `/${relativeDir.toLowerCase()}/` : "/";
       pages.push(`${baseUrl}${urlPath}`);
     }
   }
@@ -74,7 +74,6 @@ function getPriority(url) {
 }
 
 function buildSitemap(urls) {
-  const today = new Date().toISOString().slice(0, 10);
   const entries = urls
     .map((url) => {
       const priority = getPriority(url);
@@ -82,7 +81,6 @@ function buildSitemap(urls) {
       return [
         "  <url>",
         `    <loc>${url}</loc>`,
-        `    <lastmod>${today}</lastmod>`,
         `    <changefreq>${changefreq}</changefreq>`,
         `    <priority>${priority}</priority>`,
         "  </url>",

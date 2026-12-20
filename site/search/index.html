@@ -3,53 +3,127 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- SEO Meta (GlobalMarco) -->
-  <title>Search Unavailable | Browse GlobalMarco Catalog</title>
-  <meta name="description" content="GlobalMarco site search is not available. Browse our B2B email list data cards, industry directories, and software development services instead.">
+  <!-- SEO Meta (GlobalMarco) -->
+  <title>Search | GlobalMarco</title>
+  <meta name="description" content="Search GlobalMarco B2B email lists, industry directories, blog guides, and software development services.">
   <meta name="robots" content="noindex, follow">
   <link rel="canonical" href="https://globalmarco.com/search/">
   <meta property="og:locale" content="en_US">
   <meta property="og:site_name" content="GlobalMarco">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://globalmarco.com/search/">
-  <meta property="og:title" content="Search Unavailable | Browse GlobalMarco Catalog">
-  <meta property="og:description" content="GlobalMarco site search is not available. Browse our B2B email list data cards, industry directories, and software development services instead.">
+  <meta property="og:title" content="Search | GlobalMarco">
+  <meta property="og:description" content="Search GlobalMarco B2B email lists, industry directories, blog guides, and software development services.">
   <meta property="og:image" content="https://globalmarco.com/assets/img/hero-main.webp">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:domain" content="globalmarco.com">
   <meta name="twitter:url" content="https://globalmarco.com/search/">
-  <meta name="twitter:title" content="Search Unavailable | Browse GlobalMarco Catalog">
-  <meta name="twitter:description" content="GlobalMarco site search is not available. Browse our B2B email list data cards, industry directories, and software development services instead.">
+  <meta name="twitter:title" content="Search | GlobalMarco">
+  <meta name="twitter:description" content="Search GlobalMarco B2B email lists, industry directories, blog guides, and software development services.">
   <meta name="twitter:image" content="https://globalmarco.com/assets/img/hero-main.webp">
   <!-- /SEO Meta (GlobalMarco) -->
-<!-- Favicons -->
-  <link href="/assets/img/favicon.ico?v=3" rel="icon" sizes="any">
+<link href="/assets/img/favicon.ico?v=3" rel="icon" sizes="any">
   <link href="/assets/img/favicon-32.png?v=3" rel="icon" type="image/png" sizes="32x32">
   <link href="/assets/img/favicon-16.png?v=3" rel="icon" type="image/png" sizes="16x16">
   <link href="/assets/img/apple-touch-icon.png?v=3" rel="apple-touch-icon" sizes="180x180">
-<link href="../assets/css/googleFonts.css" rel="stylesheet">
+  <link href="../assets/css/googleFonts.css" rel="stylesheet">
   <link href="../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
   <link href="../assets/css/style.css" rel="stylesheet">
   <link href="../assets/css/gm-landing.css" rel="stylesheet">
+  <style>
+    .search-hero { background: #f6f9ff; padding: 56px 0 32px; }
+    .search-box { max-width: 760px; margin: 0 auto; }
+    .search-box input { width: 100%; padding: 14px 18px; border: 1px solid #cfd9e8; border-radius: 999px; font-size: 18px; }
+    .search-box input:focus { outline: 2px solid #4154f1; border-color: #4154f1; }
+    .search-results { max-width: 760px; margin: 24px auto 64px; }
+    .search-result { display: block; padding: 18px 20px; border: 1px solid #e3eaf5; border-radius: 14px; margin-bottom: 14px; text-decoration: none; color: inherit; background: #fff; }
+    .search-result:hover { border-color: #4154f1; box-shadow: 0 10px 30px rgba(1, 41, 112, 0.08); }
+    .search-result h3 { color: #012970; font-size: 19px; margin-bottom: 6px; }
+    .search-result p { color: #5a6b85; margin: 0; font-size: 15px; }
+    .search-result .sr-url { color: #2f9e44; font-size: 13px; }
+    .search-status { color: #5a6b85; text-align: center; margin: 16px 0; }
+  </style>
 </head>
 <body>
-  <main class="d-flex align-items-center justify-content-center" style="min-height: 100vh; background: #f6f9ff; padding: 32px;">
-    <section class="text-center" style="max-width: 760px; background: #ffffff; border-radius: 18px; padding: 48px 32px; box-shadow: 0 20px 60px rgba(1, 41, 112, 0.08);">
-      <img src="/assets/img/logo-globalmarco-icon.svg" alt="GlobalMarco" style="max-width: 220px; margin-bottom: 24px;" width="256" height="256" decoding="async">
-      <h1 style="color: #012970; margin-bottom: 16px;">Page Not Found</h1>
-      <p style="font-size: 18px; color: #444; margin-bottom: 12px;">
-        The original GlobalMarco search page is not publicly available and returns a 404 on the live site.
-      </p>
-      <p style="color: #666; margin-bottom: 28px;">
-        You can continue browsing the mirrored services and industry pages from the catalog below.
-      </p>
-      <div class="d-flex flex-wrap justify-content-center gap-3">
-        <a href="../browse-data-cards/index.html" class="btn btn-primary" style="background: #4154f1; border-color: #4154f1;">Browse Data Cards</a>
-        <a href="../index.html" class="btn btn-outline-primary">Back to Home</a>
+  <header class="search-hero">
+    <div class="container">
+      <div class="search-box">
+        <h1 class="h3 mb-3 text-center" style="color: #012970;">Search GlobalMarco</h1>
+        <input id="q" type="search" placeholder="Search email lists, industries, services, blog guides..." autocomplete="off" autofocus>
       </div>
-    </section>
+    </div>
+  </header>
+  <main class="container">
+    <div class="search-results">
+      <p id="status" class="search-status">Type a keyword such as “dentists”, “real estate”, or “CRM”.</p>
+      <div id="results"></div>
+    </div>
+  </main>
 
-      </main>
-  <script src="../assets/js/local-form-fallback.js" defer></script>
+  <script>
+  (function () {
+    var input = document.getElementById("q");
+    var results = document.getElementById("results");
+    var status = document.getElementById("status");
+    var index = null;
+    var loaded = fetch("../assets/search-index.json").then(function (r) { return r.json(); }).then(function (data) { index = data; }).catch(function () {
+      status.textContent = "Search index could not be loaded. Please try again later.";
+    });
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+
+    function score(item, terms) {
+      var title = item.title.toLowerCase();
+      var h1 = (item.h1 || "").toLowerCase();
+      var desc = (item.description || "").toLowerCase();
+      var total = 0;
+      for (var i = 0; i < terms.length; i++) {
+        var t = terms[i];
+        if (title.split(t).length === 1 && h1.split(t).length === 1 && desc.split(t).length === 1) return -1;
+        if (title.indexOf(t) !== -1) total += 6;
+        if (h1.indexOf(t) !== -1) total += 4;
+        if (desc.indexOf(t) !== -1) total += 2;
+        if (title.indexOf(t) === 0) total += 4;
+      }
+      return total;
+    }
+
+    function render() {
+      if (!index) return;
+      var query = input.value.trim().toLowerCase();
+      results.innerHTML = "";
+      if (query.length < 2) { status.textContent = "Type a keyword such as “dentists”, “real estate”, or “CRM”."; return; }
+      var terms = query.split(/\s+/).filter(Boolean);
+      var matches = [];
+      for (var i = 0; i < index.length; i++) {
+        var s = score(index[i], terms);
+        if (s >= 0) matches.push({ item: index[i], score: s });
+      }
+      matches.sort(function (a, b) { return b.score - a.score || a.item.title.localeCompare(b.item.title); });
+      if (!matches.length) { status.textContent = "No pages matched “" + input.value.trim() + "”."; return; }
+      status.textContent = matches.length + " result" + (matches.length === 1 ? "" : "s") + " for “" + input.value.trim() + "”";
+      matches.slice(0, 50).forEach(function (m) {
+        var a = document.createElement("a");
+        a.className = "search-result";
+        a.href = m.item.url;
+        a.innerHTML = '<span class="sr-url">globalmarco.com' + escapeHtml(m.item.url) + "</span>" +
+          "<h3>" + escapeHtml(m.item.title) + "</h3>" +
+          "<p>" + escapeHtml(m.item.description) + "</p>";
+        results.appendChild(a);
+      });
+    }
+
+    input.addEventListener("input", function () { if (index) render(); else loaded.then(render); });
+    loaded.then(function () {
+      var q = new URLSearchParams(window.location.search).get("q");
+      if (q) { input.value = q; }
+      render();
+    });
+  })();
+  </script>
 </body>
 </html>

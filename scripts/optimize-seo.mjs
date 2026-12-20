@@ -19,7 +19,12 @@ const dimsPath = path.resolve(
     "C:/Users/surya/.gemini/antigravity/brain/4de202ef-7298-4451-a34a-27f2e88efc65/scratch/image_dims.json",
 );
 
-const imageDims = JSON.parse(await fs.readFile(dimsPath, "utf8"));
+let imageDims = {};
+try {
+  imageDims = JSON.parse(await fs.readFile(dimsPath, "utf8"));
+} catch {
+  console.warn(`Image dimensions file not found (${dimsPath}); continuing without dimension fixes.`);
+}
 
 function escapeAttr(str) {
   return String(str || "")
@@ -44,7 +49,7 @@ function stripTags(str) {
 
 function toUrlPath(relHtml) {
   if (relHtml === "index.html") return "/";
-  return `/${relHtml.replace(/\/index\.html$/, "/")}`;
+  return `/${relHtml.replace(/\/index\.html$/, "/")}`.toLowerCase();
 }
 
 function toAbsoluteAssetUrl(rawUrl, htmlFile) {
@@ -185,10 +190,12 @@ function buildSeoJsonLd(rel, html, htmlFile, canonicalUrl, title, description, o
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
       name: ORG_INFO.name,
+      alternateName: ORG_INFO.alternateName,
       url: ORG_INFO.url,
       logo: ORG_INFO.logo,
       email: ORG_INFO.email,
       telephone: ORG_INFO.telephone,
+      sameAs: ORG_INFO.sameAs,
       address: ORG_INFO.address,
     });
     graph.push({
@@ -280,7 +287,7 @@ function buildSeoJsonLd(rel, html, htmlFile, canonicalUrl, title, description, o
     });
   }
 
-  if (rel === "Contact-us/index.html" && !/"@type"\s*:\s*"LocalBusiness"/i.test(html)) {
+  if (rel === "contact-us/index.html" && !/"@type"\s*:\s*"LocalBusiness"/i.test(html)) {
     graph.push({
       "@type": "LocalBusiness",
       "@id": `${SITE_URL}/#localbusiness`,
@@ -418,8 +425,8 @@ for (const { full, rel } of files) {
 
   if (rel.startsWith("services/") && rel !== "services/index.html") {
     html = html.replace(
-      /href=(["'])\.\.\/Contact-us\/index\.html(#[^"']*)?\1/gi,
-      'href=$1/Contact-us/index.html$2$1',
+      /href=(["'])\.\.\/contact-us\/index\.html(#[^"']*)?\1/gi,
+      'href=$1/contact-us/index.html$2$1',
     );
   }
 
@@ -430,8 +437,8 @@ for (const { full, rel } of files) {
     } else {
       html = html.replace(/href=(["'])\.\.\/\.\.\/\.\.\//g, "href=$1../../");
       html = html.replace(
-        /href=(["'])\.\.\/Contact-us\/index\.html(#[^"']*)?\1/gi,
-        'href=$1/Contact-us/index.html$2$1',
+        /href=(["'])\.\.\/contact-us\/index\.html(#[^"']*)?\1/gi,
+        'href=$1/contact-us/index.html$2$1',
       );
     }
   }
@@ -440,7 +447,7 @@ for (const { full, rel } of files) {
     html = html.replace(/<li[^>]*>\s*<a\b[^>]*>\s*3\s*<\/a>\s*<\/li>\s*/gi, "");
   }
 
-  if (rel === "fortune-contacts-reviews/index.html") {
+  if (rel === "reviews/index.html") {
     html = html.replace(
       /<title>GlobalMarco Reviews \| Email List Services\/title>/i,
       "<title>GlobalMarco Client Reviews &amp; Testimonials | GlobalMarco</title>",
@@ -537,7 +544,6 @@ for (const { full, rel } of files) {
 
     const curTitle = extractTitle(head);
     const curDesc = extractMetaTagContent(head, "name", "description");
-    const curKeywords = extractMetaTagContent(head, "name", "keywords");
     const curOgImage = extractMetaTagContent(head, "property", "og:image");
 
     const h1Match = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
@@ -554,7 +560,6 @@ for (const { full, rel } of files) {
     if (!finalDesc) {
       finalDesc = `Explore ${h1Text || finalTitle.replace(/\s*\|\s*GlobalMarco.*$/i, "")} from GlobalMarco — verified B2B data and software solutions.`;
     }
-    const finalKeywords = override.keywords || decodeEntities(curKeywords);
     const noindex = isNoindexPage(rel);
     const finalRobots =
       override.robots ||
@@ -593,7 +598,6 @@ for (const { full, rel } of files) {
     ];
     if (override.prevUrl) seoBlockLines.push(`  <link rel="prev" href="${escapeAttr(override.prevUrl)}">`);
     if (override.nextUrl) seoBlockLines.push(`  <link rel="next" href="${escapeAttr(override.nextUrl)}">`);
-    if (finalKeywords) seoBlockLines.push(`  <meta name="keywords" content="${escapeAttr(finalKeywords)}">`);
     seoBlockLines.push(
       `  <meta property="og:locale" content="en_US">`,
       `  <meta property="og:site_name" content="GlobalMarco">`,

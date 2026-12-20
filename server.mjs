@@ -140,6 +140,12 @@ app.use((req, res, next) => {
     return;
   }
 
+  if (reqPath === "/fortune-contacts-reviews" || reqPath.startsWith("/fortune-contacts-reviews/")) {
+    const rest = reqPath.slice("/fortune-contacts-reviews".length);
+    res.redirect(301, `/reviews${rest || "/"}${query}`);
+    return;
+  }
+
   for (const [prefix, target] of LEGACY_PREFIX_REDIRECTS) {
     if (reqPath === prefix || reqPath.startsWith(`${prefix}/`)) {
       const rest = reqPath.slice(prefix.length).replace(/index\.html$/i, "");

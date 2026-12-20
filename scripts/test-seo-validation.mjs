@@ -210,9 +210,9 @@ try {
   assert(browser, "Unable to launch Playwright browser (chromium/msedge/chrome)");
   const keyRoutes = [
     "",
-    "About-Us/",
-    "Contact-us/",
-    "Pay-Now/",
+    "about-us/",
+    "contact-us/",
+    "pay-now/",
     "browse-data-cards/",
     "services/",
     "services/rpa-business-process-automation/",

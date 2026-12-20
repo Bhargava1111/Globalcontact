@@ -2,11 +2,13 @@ export const SITE_URL = "https://globalmarco.com";
 
 export const ORG_INFO = {
   name: "GlobalMarco",
+  alternateName: "Global Marco",
   url: `${SITE_URL}/`,
   logo: `${SITE_URL}/assets/img/logo-globalmarco-icon.svg`,
   defaultImage: `${SITE_URL}/assets/img/hero-main.webp`,
   email: "info@globalmarco.com",
   telephone: "+1-661-451-2161",
+  sameAs: ["https://g.page/r/CcQ86Ya_nqlrEBM"],
   address: {
     "@type": "PostalAddress",
     streetAddress: "44538 15th St E Suite 5",
@@ -47,19 +49,19 @@ export const PAGE_OVERRIDES = {
     ogImage: `${SITE_URL}/assets/img/hero-main.webp`,
     pageType: "WebPage",
   },
-  "About-Us/index.html": {
+  "about-us/index.html": {
     title: "About GlobalMarco | Verified B2B Data & Software Partner",
     description:
       "Learn how GlobalMarco curates, verifies, and updates industry-specific B2B email databases and custom software solutions to improve sales ROI.",
     pageType: "AboutPage",
   },
-  "Contact-us/index.html": {
+  "contact-us/index.html": {
     title: "Contact GlobalMarco | Request Verified B2B Email Lists",
     description:
       "Contact GlobalMarco in Lancaster, CA for customized B2B email lists, mailing databases, or software quotes. Call +1 661-451-2161 or email info@globalmarco.com.",
     pageType: "ContactPage",
   },
-  "Pay-Now/index.html": {
+  "pay-now/index.html": {
     title: "Pay Now Online | Secure Invoice Payments | GlobalMarco",
     description:
       "Complete your GlobalMarco invoice payment securely via PayPal or QR code for B2B email list services and custom software development projects.",
@@ -84,7 +86,7 @@ export const PAGE_OVERRIDES = {
       "Review GlobalMarco Terms and Conditions governing B2B email database purchases, data replacement guarantees, website usage, and service agreements.",
     pageType: "WebPage",
   },
-  "fortune-contacts-reviews/index.html": {
+  "reviews/index.html": {
     title: "GlobalMarco Client Reviews & Testimonials | GlobalMarco",
     description:
       "Read verified client feedback and reviews of GlobalMarco B2B email list accuracy, custom mailing databases, and responsive customer support.",
@@ -111,14 +113,14 @@ export const PAGE_OVERRIDES = {
       "Access verified finance industry email lists including banking, credit unions, insurance, and mortgage broker contacts tailored for B2B outreach.",
     pageType: "CollectionPage",
   },
-  "Pharmaceutical-Email-List/index.html": {
+  "pharmaceutical-email-list/index.html": {
     title: "Pharmaceutical Companies Email List | GlobalMarco",
     description:
       "Reach verified pharmaceutical companies, R&D executives, and biotech decision-makers with GlobalMarco's customized pharmaceutical email list.",
     h1Override: "Pharmaceutical Companies Email List",
     pageType: "Service",
   },
-  "Pharmaceuticals-Email-List/index.html": {
+  "pharmaceuticals-email-list/index.html": {
     title: "Pharmaceuticals Industry Mailing List | GlobalMarco",
     description:
       "Connect with pharmaceuticals manufacturers, suppliers, and compliance leaders using GlobalMarco's opt-in pharmaceuticals industry mailing database.",
@@ -180,9 +182,9 @@ export const PAGE_OVERRIDES = {
     pageType: "Service",
   },
   "search/index.html": {
-    title: "Search Unavailable | Browse GlobalMarco Catalog",
+    title: "Search | GlobalMarco",
     description:
-      "GlobalMarco site search is not available. Browse our B2B email list data cards, industry directories, and software development services instead.",
+      "Search GlobalMarco B2B email lists, industry directories, blog guides, and software development services.",
     robots: "noindex, follow",
   },
   "index-2/index.html": {
