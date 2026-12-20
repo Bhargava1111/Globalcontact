@@ -2522,7 +2522,7 @@ body.mobile-nav-active .header-nav-toggle {
   height: auto;
 }
 
-.footer .footer-newsletter h4 {
+.footer .footer-newsletter h4, .footer .footer-newsletter h3 {
   font-size: 24px;
   margin: 0 0 10px 0;
   padding: 0;
@@ -2718,7 +2718,7 @@ body.mobile-nav-active .header-nav-toggle {
   color: #012970;
 }
 
-.footer .footer-top h4 {
+.footer .footer-top h4, .footer .footer-top h3 {
   font-size: 16px;
   font-weight: bold;
   color: #012970;
@@ -2832,8 +2832,11 @@ body.mobile-nav-active .header-nav-toggle {
   padding: 10px 0;
   overflow: hidden;
 }
-.primaryContact h4{
+.primaryContact h4, .primaryContact h3{
   font-weight: 700;
+}
+.primaryContact h3{
+  font-size: 1.5rem;
 }
 .CN-container{
   padding: 20px 20px 20px 20px;
@@ -2844,10 +2847,15 @@ body.mobile-nav-active .header-nav-toggle {
   background: url(../img/cn-bg.webp) no-repeat center bottom;
 }
 
-.CN-header h6{
+.CN-header h6, .CN-header .CN-label{
   padding: 10px 10px 0px 10px ;
   font-weight: bold;
   color: #ffffff;
+}
+.CN-header .CN-label{
+  margin-bottom: .5rem;
+  font-size: 1rem;
+  line-height: 1.2;
 }
 
 .CN-content{
