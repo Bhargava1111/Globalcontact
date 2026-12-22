@@ -23,6 +23,33 @@
     return pairs;
   }
 
+  function submitToNetlifyForms(form) {
+    var params = new URLSearchParams();
+    new FormData(form).forEach(function (value, key) {
+      var trimmedKey = String(key || "").trim();
+      var trimmedValue = String(value || "").trim();
+      if (trimmedKey && trimmedValue) {
+        params.append(trimmedKey, trimmedValue);
+      }
+    });
+    params.set("form-name", "contact");
+    params.set("bot-field", "");
+    params.set("pageUrl", window.location.href);
+
+    return fetch("/", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: params.toString(),
+    }).then(function (response) {
+      if (!response.ok) {
+        throw new Error("Forms request failed");
+      }
+      return { ok: true };
+    });
+  }
+
   function submitToBackend(form) {
     return fetch(apiEndpoint, {
       method: "POST",
@@ -156,7 +183,10 @@
 
       setFeedback(form, "Sending your enquiry...", false);
 
-      submitToBackend(form)
+      submitToNetlifyForms(form)
+        .catch(function () {
+          return submitToBackend(form);
+        })
         .then(function () {
           setFeedback(
             form,

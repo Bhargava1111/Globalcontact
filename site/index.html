@@ -113,6 +113,16 @@
 </head>
 
 <body>
+
+<!-- Netlify Forms registration for AJAX contact submissions -->
+<form name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+  <input type="hidden" name="form-name" value="contact">
+  <input type="text" name="name">
+  <input type="email" name="email">
+  <input type="text" name="subject">
+  <textarea name="message"></textarea>
+  <input name="bot-field">
+</form>
     
     <!-- Popup removed: inline contact sections are used instead. -->
 
